@@ -59,8 +59,8 @@ const money = z
 
 export const createContractSchema = z
   .object({
-    client: z.union([z.object({ id: z.string().uuid() }), newClientSchema]),
-    sites: z.array(z.union([z.object({ id: z.string().uuid() }), siteSchema])).max(50).default([]),
+    client: z.union([z.object({ id: z.guid() }), newClientSchema]),
+    sites: z.array(z.union([z.object({ id: z.guid() }), siteSchema])).max(50).default([]),
     contract: z.object({
       title: z.string().trim().min(1, "Give the contract a title").max(200),
       status: z.enum(CONTRACT_STATUSES).default("draft"),

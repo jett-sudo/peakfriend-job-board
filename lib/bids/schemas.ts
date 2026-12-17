@@ -56,7 +56,7 @@ export type ContractorPayload = z.output<typeof contractorSchema>;
 // ── Work package (job listing) ─────────────────────────────────────────────
 export const workPackageSchema = z
   .object({
-    job_id: z.string().uuid("Choose a job"),
+    job_id: z.guid("Choose a job"),
     title: z.string().trim().min(1, "Give the listing a title").max(200),
     brief: z.string().trim().min(1, "Describe the work installers will price").max(8000),
     suburb: optionalText(100),
@@ -77,7 +77,7 @@ export type WorkPackagePayload = z.output<typeof workPackageSchema>;
 export const stageSchema = z.object({
   title: z.string().trim().min(1, "Name this stage").max(120),
   detail: optionalText(1000),
-  days: z.coerce.number({ invalid_type_error: "Enter the days" }).int("Whole days only").min(1, "At least 1 day").max(365, "Keep a stage under a year"),
+  days: z.coerce.number({ error: "Enter the days" }).int("Whole days only").min(1, "At least 1 day").max(365, "Keep a stage under a year"),
 });
 
 /** Lenient shape: anything may be blank while the bid is a draft. */
