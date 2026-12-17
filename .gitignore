@@ -40,3 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 !.env.example
+
+# Private business plan: kept on this Mac only, never pushed
+PRODUCT_PLAN.md
