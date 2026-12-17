@@ -2,6 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { signInPath } from "@/lib/demo";
 
 /** Supabase client acting as the signed-in user. RLS applies to every query. */
 export async function db() {
@@ -26,13 +27,13 @@ export type Staff = { userId: string; orgId: string; role: "admin" | "pm"; name:
 export async function requireStaff(): Promise<Staff> {
   const supabase = await db();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect(signInPath());
   const { data: profile } = await supabase
     .from("profiles")
     .select("org_id, role, full_name")
     .eq("user_id", user.id)
     .single();
-  if (!profile || (profile.role !== "admin" && profile.role !== "pm")) redirect("/login?error=no-access");
+  if (!profile || (profile.role !== "admin" && profile.role !== "pm")) redirect(signInPath("no-access"));
   return { userId: user.id, orgId: profile.org_id, role: profile.role, name: profile.full_name };
 }
 
@@ -42,21 +43,21 @@ export type Installer = { userId: string; orgId: string; contractorId: string; n
 export async function requireInstaller(): Promise<Installer> {
   const supabase = await db();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect(signInPath());
   const { data: profile } = await supabase
     .from("profiles")
     .select("org_id, role, full_name, contractor_id")
     .eq("user_id", user.id)
     .maybeSingle();
   if (profile && (profile.role === "admin" || profile.role === "pm")) redirect("/contracts");
-  if (!profile || profile.role !== "contractor" || !profile.contractor_id) redirect("/login?error=no-access");
+  if (!profile || profile.role !== "contractor" || !profile.contractor_id) redirect(signInPath("no-access"));
   // RLS only returns the company while it is active, so a suspended installer gets nothing.
   const { data: company } = await supabase
     .from("contractors")
     .select("company_name")
     .eq("id", profile.contractor_id)
     .maybeSingle();
-  if (!company) redirect("/login?error=no-access");
+  if (!company) redirect(signInPath("no-access"));
   return { userId: user.id, orgId: profile.org_id, contractorId: profile.contractor_id, name: profile.full_name, company: company.company_name };
 }
 
@@ -64,7 +65,7 @@ export async function requireInstaller(): Promise<Installer> {
 export async function homePath(): Promise<string> {
   const supabase = await db();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return "/login";
+  if (!user) return signInPath();
   let { data: profile } = await supabase.from("profiles").select("role").eq("user_id", user.id).maybeSingle();
   if (!profile) {
     const { data: claimed } = await supabase.rpc("claim_contractor_invite");
@@ -72,5 +73,5 @@ export async function homePath(): Promise<string> {
   }
   if (profile?.role === "admin" || profile?.role === "pm") return "/contracts";
   if (profile?.role === "contractor") return "/jobs";
-  return "/login?error=no-access";
+  return signInPath("no-access");
 }

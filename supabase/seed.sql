@@ -62,3 +62,8 @@ insert into public.work_packages (org_id, job_id, title, brief, suburb, state, t
    'Malvern', 'VIC', '{CCTV,Cabling}', 'Inspections by appointment, weekdays 9am to 4pm.',
    current_date + 14, current_date + 28, 'open', now());
 update public.jobs set status = 'out_to_bid' where id = '00000000-0000-0000-0000-0000000000f1';
+
+-- Open demo (DEMO_MODE=on): guests act as this org's staff or as Test Contractor.
+insert into private.demo_settings (enabled, org_id, contractor_id)
+values (true, '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000d1')
+on conflict (id) do update set enabled = excluded.enabled, org_id = excluded.org_id, contractor_id = excluded.contractor_id;

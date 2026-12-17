@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { DEMO } from "@/lib/demo";
 import { LoginForm } from "./form";
 
 const NOTICES: Record<string, string> = {
@@ -6,6 +8,7 @@ const NOTICES: Record<string, string> = {
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  if (DEMO) redirect("/demo");
   const { error } = await searchParams;
   return (
     <main className="flex min-h-screen items-center justify-center px-4">

@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { DEMO } from "@/lib/demo";
+import { DemoBar } from "@/lib/ui/demo-bar";
 import { requireStaff } from "@/lib/db/server";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff();
   return (
     <div className="min-h-screen">
+      <DemoBar view="staff" />
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link href="/contracts" className="font-semibold text-brand">PeakFriend</Link>
@@ -16,7 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </nav>
           <form action="/auth/signout" method="post" className="ml-auto flex items-center gap-3 text-sm text-muted">
             <span>{staff.name ?? "Signed in"}</span>
-            <button className="hover:text-ink">Sign out</button>
+            {!DEMO && <button className="hover:text-ink">Sign out</button>}
           </form>
         </div>
       </header>

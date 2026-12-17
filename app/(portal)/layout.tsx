@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { DEMO } from "@/lib/demo";
+import { DemoBar } from "@/lib/ui/demo-bar";
 import { requireInstaller } from "@/lib/db/server";
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const installer = await requireInstaller();
   return (
     <div className="min-h-screen">
+      <DemoBar view="installer" />
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link href="/jobs" className="font-semibold text-brand">PeakFriend</Link>
@@ -14,7 +17,7 @@ export default async function PortalLayout({ children }: { children: React.React
           </nav>
           <form action="/auth/signout" method="post" className="ml-auto flex items-center gap-3 text-sm text-muted">
             <span className="hidden sm:inline">{installer.company}</span>
-            <button className="hover:text-ink">Sign out</button>
+            {!DEMO && <button className="hover:text-ink">Sign out</button>}
           </form>
         </div>
       </header>

@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { DEMO } from "@/lib/demo";
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -15,10 +16,11 @@ export async function middleware(request: NextRequest) {
   });
 
   const { data: { user } } = await supabase.auth.getUser();
-  const isPublic = request.nextUrl.pathname.startsWith("/login") || request.nextUrl.pathname.startsWith("/auth");
+  const path = request.nextUrl.pathname;
+  const isPublic = path.startsWith("/login") || path.startsWith("/auth") || path.startsWith("/demo");
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = DEMO ? "/demo" : "/login";
     url.search = "";
     return NextResponse.redirect(url);
   }
